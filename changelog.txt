@@ -1,3 +1,6 @@
+= 2.1.3 — 07/12/2026 =
+* Prima pubblicazione sul canale Corsivo, così i siti ricevono gli aggiornamenti da Corsivo Updater. Nessuna modifica al codice rispetto alla 2.1.2.
+
 = 2.1.2 — 18/10/2026 =
 * configurator/src/components/Colors/ColorsTab.jsx: rimossa la nota sulla rinomina dello slug dalle sole card colore; sostituito il pulsante testuale Remove color con il cestino in alto a destra, usando Button WordPress con etichetta accessibile e tooltip.
 * configurator/src/admin-ui.scss: card colore compatte con spaziatura interna di 8 px, preservando le dimensioni dei campi Name e Slug.
