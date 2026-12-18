@@ -9,6 +9,26 @@ function corsivo_theme_normalize_post_type_query_var($post_type) {
 	return is_string($post_type) ? sanitize_key($post_type) : '';
 }
 
+function corsivo_theme_localize_archive_page($page) {
+    if (!function_exists('\\Corsivo\\Multilingual\\get_translations')
+        || !function_exists('\\Corsivo\\Multilingual\\has_language_context')
+        || !function_exists('\\Corsivo\\Multilingual\\is_frontend_language_request')
+        || !function_exists('\\Corsivo\\Multilingual\\current_language')
+        || !\Corsivo\Multilingual\is_frontend_language_request()
+        || !\Corsivo\Multilingual\has_language_context()) {
+        return $page;
+    }
+
+    $translations = \Corsivo\Multilingual\get_translations('post', (int) $page->ID);
+    $id = (int) ($translations[\Corsivo\Multilingual\current_language()] ?? 0);
+    if ($id <= 0 || $id === (int) $page->ID) return $page;
+
+    $translation = get_post($id);
+    return $translation && $translation->post_type === 'page' && $translation->post_status === 'publish'
+        ? $translation
+        : $page;
+}
+
 /**
  * Single source of truth for a CPT archive override.
  * Precedence: archive_page (the page drives URL + path) > plural (text slug) > none.
@@ -38,8 +58,11 @@ function corsivo_theme_get_archive_override($post_type, $lang = null) {
     if ($archive_page !== '' && $archive_page !== '-') {
         $page = get_post((int) $archive_page);
         if ($page && $page->post_status === 'publish') {
+            if ($lang === 'default') {
+                $page = corsivo_theme_localize_archive_page($page);
+            }
             return array(
-                'page_id' => (int) $archive_page,
+                'page_id' => (int) $page->ID,
                 'path'    => get_page_uri($page),
                 'url'     => get_permalink($page),
             );
@@ -191,7 +214,7 @@ function corsivo_theme_register_archive_rewrite_rules() {
         }
     }
 }
-add_action('init', 'corsivo_theme_register_archive_rewrite_rules');
+add_action('init', 'corsivo_theme_register_archive_rewrite_rules', 19);
 
 /**
  * When a CPT archive has an archive_page set, load that page's template
