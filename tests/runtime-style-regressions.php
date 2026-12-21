@@ -61,6 +61,17 @@ function declarations_at_width($css, $selector, $width) {
 	return $declarations;
 }
 
+function selector_specificity($selector) {
+	$selector = preg_replace('/:where\((?:[^()]|\([^()]*\))*\)/', '', $selector);
+	$attributes = preg_match_all('/\[[^\]]*\]/', $selector);
+	$selector = preg_replace('/\[[^\]]*\]/', '', $selector);
+	return array(
+		preg_match_all('/#[\w-]+/', $selector),
+		$attributes + preg_match_all('/\.[\w-]+|(?<!:):(?!:)[\w-]+/', $selector),
+		preg_match_all('/(?<![\w.#:-])[a-zA-Z][\w-]*/', $selector),
+	);
+}
+
 foreach (array('padding', 'margin') as $property) {
 	foreach (array(
 		'1rem' => array('1rem', '1rem', '1rem', '1rem'),
@@ -95,7 +106,7 @@ $settings = array('body' => array('font' => 'display'), 'heading' => array('font
 $GLOBALS['fixture_filters']['corsivo_theme_global_styles'] = $settings;
 $explicit = corsivo_theme_generate_font_breakpoint_css($font);
 check(strpos($explicit, 'max-width: 960px') < strpos($explicit, 'max-width: 640px'), 'Font media queries are emitted from widest to narrowest');
-check(declarations_at_width($explicit, '.is-style-font-display', 600) === array('font-size' => '2rem', 'line-height' => '1.4', 'font-weight' => '600'), 'Mobile fonts retain tablet properties not overridden at mobile');
+check(declarations_at_width($explicit, 'body .is-style-font-display', 600) === array('font-size' => '2rem', 'line-height' => '1.4', 'font-weight' => '600'), 'Mobile fonts retain tablet properties not overridden at mobile');
 
 foreach (array(false, true) as $is_editor) {
 	$label = $is_editor ? 'Editor' : 'Frontend';
@@ -153,6 +164,16 @@ foreach (array('paragraph', 'heading') as $type) {
 }
 check(str_contains(corsivo_theme_generate_global_font_breakpoint_css(), ':root body :where(h2:not([class*="is-style-font-"]))'), 'Global heading breakpoints outrank native block typography');
 check(str_contains($frontend, ':root body.special :where(h2') && !str_contains($frontend, ':root body.special {'), 'Template headings preserve their scope while body rules retain native body specificity');
+
+$native_styles['blocks']['core/paragraph']['variations']['font-display'] = array('typography' => array('fontSize' => '5rem'));
+$native_reflection->getProperty('theme_json')->setValue($native_theme, array('settings' => array(), 'styles' => $native_styles));
+$native_variation = $native_theme->get_styles_for_block(array('selector' => 'p.is-style-font-display--1', 'path' => array('styles', 'blocks', 'core/paragraph', 'variations', 'font-display')));
+$native_variation_selector = substr($native_variation, 0, strpos($native_variation, '{'));
+check(selector_specificity($native_variation_selector) === array(0, 1, 0), 'Native WordPress emits per-block style variation rules at single-class specificity');
+foreach (array('Frontend' => '', 'Editor' => '.editor-styles-wrapper ') as $label => $selector_prefix) {
+	preg_match('/\{[^{}]*,([^{}]*\.is-style-font-display)\{/', corsivo_theme_generate_font_breakpoint_css($font, $selector_prefix), $block_style_selector);
+	check(selector_specificity($block_style_selector[1]) > selector_specificity($native_variation_selector), $label . ' font style breakpoints outrank the native style variation rule regardless of print order');
+}
 
 $hidden_style = array('target' => 'core/button', 'slug' => 'legacy', 'hideInEditor' => true, 'css' => 'color: red; padding: calc(1rem + 2vw) 2rem;', ':hover' => 'color: blue;', 'parts' => array(array('selector' => '.icon', 'css' => 'margin: 1px 2px 3px;')));
 $GLOBALS['fixture_settings'] = array('configurator' => array('core_components' => array('blockStyles' => array($hidden_style))));

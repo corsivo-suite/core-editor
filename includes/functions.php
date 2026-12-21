@@ -2206,7 +2206,8 @@ if (!defined('ABSPATH')) exit;
 	function corsivo_theme_generate_font_breakpoint_css($font, $selector_prefix = '') {
 		if (empty($font['slug'])) return '';
 		$slug = sanitize_html_class($font['slug']);
-		$selectors = array($selector_prefix . '.' . $slug, $selector_prefix . '.is-style-font-' . $slug);
+		$prefix_outranking_native_variations = $selector_prefix !== '' ? $selector_prefix : 'body ';
+		$selectors = array($selector_prefix . '.' . $slug, $prefix_outranking_native_variations . '.is-style-font-' . $slug);
 		return corsivo_theme_generate_font_breakpoint_rules($font, $selectors);
 	}
 

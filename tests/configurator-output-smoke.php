@@ -48,7 +48,7 @@ remove_filter('corsivo_theme_style_templates', $template_filter, 1000);
 remove_filter('corsivo_theme_context_styles', $context_filter, 1000);
 
 $expected_hashes = array(
-	'breakpoints' => 'fd186e4dac7cf2392303be7b041c6baf2ffb2a9262f4eeb7850d4809b99719b3',
+	'breakpoints' => '0e7adbfb1da8295c1d511a630112c20eb2b3ab54ea26031d0ff3c38ecc1e480c',
 	'contexts' => 'ad6b0614ea378b1ff6871dd2d989ecfecb853bf486113badccb5ae456ab8674d',
 );
 $actual_hashes = array(
