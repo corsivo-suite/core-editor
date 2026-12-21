@@ -190,6 +190,15 @@ $injected = corsivo_theme_inject_theme_json($theme_json);
 $variation = $injected['styles']['blocks']['core/button']['variations']['legacy'];
 check($variation['color']['text'] === 'red' && $variation[':hover']['color']['text'] === 'blue' && $variation['spacing']['padding']['top'] === 'calc(1rem + 2vw)', 'Hidden styles retain their theme JSON variation and functional shorthand values');
 
+$theme_style = array('target' => 'core/button', 'slug' => 'from-theme', 'inherits' => 'font:display', 'css' => 'color: green;');
+$GLOBALS['fixture_settings'] = array();
+$GLOBALS['fixture_filters']['corsivo_theme_core_components'] = array('blockStyles' => array($theme_style));
+corsivo_theme_register_cc_block_styles();
+check(isset($GLOBALS['fixture_registered_styles']['core/button']['from-theme']), 'Block styles supplied through the theme filter are registered without a saved configuration');
+corsivo_theme_enqueue_cc_block_styles_css();
+$theme_css = $GLOBALS['fixture_styles']['corsivo-theme-block-styles'];
+check(str_contains($theme_css, '.is-style-from-theme') && str_contains($theme_css, 'color: green;') && str_contains($theme_css, 'font-family: Example;'), 'Block styles supplied through the theme filter receive reinforcing CSS with typography inherited from filtered fonts');
+
 $GLOBALS['fixture_settings'] = array('custom_slugs' => array('product' => array('default' => array('plural' => 'catalog'))));
 $GLOBALS['wp_query'] = (object) array('is_archive' => true, 'query' => array('post_type' => 'product'), 'query_vars' => array('paged' => 0));
 $GLOBALS['fixture_feed'] = true;

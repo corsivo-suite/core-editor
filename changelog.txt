@@ -1,3 +1,7 @@
+= 2.1.6 — 21/12/2026 =
+* Gli stili di blocco forniti dal tema con il filtro `corsivo_theme_core_components` vengono registrati, ricevono il CSS di rinforzo su frontend ed editor e rispettano `hideInEditor`, come quelli salvati nel file di configurazione. Finora dal filtro non venivano registrati e la loro variazione theme.json non arrivava agli stili globali.
+* Il CSS di rinforzo degli stili di blocco risolve `inherits: font:{slug}` anche sugli stili font forniti con il filtro `corsivo_theme_fonts`.
+
 = 2.1.5 — 21/12/2026 =
 * Gli override per breakpoint degli stili font si applicano ai blocchi paragrafo e titolo anche quando WordPress stampa le regole delle variazioni di stile dopo il CSS del plugin, come avviene sui temi classici. Le media query del frontend usano il selettore `body .is-style-font-{slug}`, che supera le regole native a prescindere dall'ordine di stampa.
 

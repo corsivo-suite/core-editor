@@ -1808,13 +1808,16 @@ if (!defined('ABSPATH')) exit;
 	}
 	add_filter('block_editor_settings_all', 'corsivo_theme_add_editor_preview_body_class', 20);
 
+	function corsivo_theme_get_core_component_block_styles() {
+		$core_components = apply_filters('corsivo_theme_core_components', array());
+		return !empty($core_components['blockStyles']) && is_array($core_components['blockStyles']) ? $core_components['blockStyles'] : array();
+	}
+
 	/**
 	 * Register custom block style variations from core_components.blockStyles.
 	 */
 	function corsivo_theme_register_cc_block_styles() {
-		$config = corsivo_theme_get_settings();
-		$cc = isset($config['configurator']['core_components']) ? $config['configurator']['core_components'] : array();
-		$block_styles = isset($cc['blockStyles']) ? $cc['blockStyles'] : array();
+		$block_styles = corsivo_theme_get_core_component_block_styles();
 
 		if (empty($block_styles)) return;
 
@@ -2131,10 +2134,8 @@ if (!defined('ABSPATH')) exit;
 	 * to override WP's core block stylesheets.
 	 */
 	function corsivo_theme_enqueue_cc_block_styles_css() {
-		$config = corsivo_theme_get_settings();
-		$cc = isset($config['configurator']['core_components']) ? $config['configurator']['core_components'] : array();
-		$block_styles = isset($cc['blockStyles']) ? $cc['blockStyles'] : array();
-		$fonts = isset($config['configurator']['fonts']) ? $config['configurator']['fonts'] : array();
+		$block_styles = corsivo_theme_get_core_component_block_styles();
+		$fonts = apply_filters('corsivo_theme_fonts', array());
 
 		if (empty($block_styles)) return;
 
@@ -2528,9 +2529,7 @@ if (!defined('ABSPATH')) exit;
 		}
 
 		// --- 6. Unregister hidden core-component block styles via JS ---
-		$config = corsivo_theme_get_settings();
-		$cc = isset($config['configurator']['core_components']) ? $config['configurator']['core_components'] : array();
-		$cc_block_styles = isset($cc['blockStyles']) ? $cc['blockStyles'] : array();
+		$cc_block_styles = corsivo_theme_get_core_component_block_styles();
 		$hidden_cc = array();
 		foreach ($cc_block_styles as $bs) {
 			if (!empty($bs['hideInEditor']) && !empty($bs['target']) && !empty($bs['slug'])) {
