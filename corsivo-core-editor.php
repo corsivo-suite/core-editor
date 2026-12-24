@@ -286,6 +286,7 @@
 				h1.wp-block-post-title { display: none !important; }
 				.editor-styles-wrapper { padding-top: 0 !important; }
 				.is-root-container.has-global-padding { padding-left: 0 !important; padding-right: 0 !important; }
+				.is-root-container.has-global-padding > .alignfull { margin-left: 0; margin-right: 0; }
 				.is-root-container::before {
 					content: "site content";
 					display: flex;
