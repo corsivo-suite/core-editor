@@ -2,7 +2,7 @@
 	const { createElement: el, useEffect } = wp.element;
 	const { PluginDocumentSettingPanel } = wp.editor;
 	const { useSelect, useDispatch } = wp.data;
-	const { ColorPalette, Button, BaseControl } = wp.components;
+	const { ColorPalette, Button, BaseControl, ToggleControl } = wp.components;
 
 	const themeColors = window.corsivoThemeFooterColors || [];
 
@@ -80,7 +80,14 @@
 				isSmall: true,
 				onClick: () => { setBg( '' ); setColor( '' ); },
 				style: { marginTop: '0.5rem' },
-			}, 'Reset all' )
+			}, 'Reset all' ),
+			el( ToggleControl, {
+				label: 'Show in the editor',
+				help: 'Displays the footer below the content while editing pages and posts.',
+				checked: meta._corsivo_theme_footer_in_editor !== false,
+				onChange: ( isShown ) => editPost( { meta: { _corsivo_theme_footer_in_editor: isShown } } ),
+				__nextHasNoMarginBottom: true,
+			} )
 		);
 	}
 

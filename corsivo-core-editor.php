@@ -38,6 +38,7 @@
 	require_once __DIR__ . '/includes/admin/pages-status.php';
 	require_once __DIR__ . '/includes/settings.php';
 	require_once __DIR__ . '/includes/actions.php';
+	require_once __DIR__ . '/includes/footer-preview.php';
 
 	function corsivo_theme_activate_site() {
 		$result = corsivo_theme_install_activity_log();

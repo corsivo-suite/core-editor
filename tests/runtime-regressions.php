@@ -14,6 +14,47 @@ foreach (['rgba(256, 0, 0, 0.5)', 'rgba(0, 0, 0, 1.5)', 'red; color: blue', '</s
 	corsivo_theme_runtime_assert(corsivo_theme_sanitize_footer_color($color) === '', 'Footer rejects invalid color values.');
 }
 
+$footer_fixtures = [
+	1900000005 => new WP_Post((object) ['ID' => 1900000005, 'post_type' => 'page', 'post_status' => 'private']),
+	1900000006 => new WP_Post((object) ['ID' => 1900000006, 'post_type' => 'page', 'post_status' => 'draft']),
+	1900000007 => new WP_Post((object) ['ID' => 1900000007, 'post_type' => 'wp_block', 'post_status' => 'publish']),
+	1900000008 => new WP_Post((object) ['ID' => 1900000008, 'post_type' => 'page', 'post_status' => 'auto-draft']),
+];
+[$footer_page, $draft_page, $synced_pattern, $new_page] = array_values($footer_fixtures);
+$footer_config = $GLOBALS['corsivo_theme_config'];
+$footer_meta = [];
+$use_footer_page = static function () use ($footer_page) { return $footer_page->ID; };
+$use_footer_meta = static function ($value, $object_id, $meta_key) use ($footer_page, &$footer_meta) {
+	return $object_id === $footer_page->ID && $meta_key === '_corsivo_theme_footer_in_editor' ? $footer_meta : $value;
+};
+try {
+	foreach ($footer_fixtures as $fixture_id => $fixture) wp_cache_set($fixture_id, $fixture, 'posts');
+	add_filter('pre_option_corsivo_theme_footer_page_id', $use_footer_page);
+	$GLOBALS['corsivo_theme_config'] = ['global' => ['gutenberg_footer' => true]];
+	corsivo_theme_runtime_assert(corsivo_theme_shows_footer_preview($draft_page), 'Footer preview is shown by default.');
+	corsivo_theme_runtime_assert(!corsivo_theme_shows_footer_preview($footer_page), 'Footer preview is hidden while editing the footer itself.');
+	corsivo_theme_runtime_assert(!corsivo_theme_shows_footer_preview($synced_pattern), 'Footer preview is hidden on content without a public page.');
+	corsivo_theme_runtime_assert(!corsivo_theme_shows_footer_preview(null), 'Footer preview requires a post.');
+	add_filter('corsivo_theme_show_footer_in_editor', '__return_false');
+	corsivo_theme_runtime_assert(!corsivo_theme_shows_footer_preview($draft_page), 'Themes can exclude content from the footer preview.');
+	remove_filter('corsivo_theme_show_footer_in_editor', '__return_false');
+	$footer_meta = [''];
+	add_filter('get_post_metadata', $use_footer_meta, 10, 3);
+	corsivo_theme_runtime_assert(!corsivo_theme_shows_footer_preview($draft_page), 'Footer preview follows the footer page setting.');
+	corsivo_theme_runtime_assert(corsivo_theme_footer_preview_url($draft_page) === add_query_arg('corsivo-footer-preview', '1', get_permalink($draft_page)), 'Footer preview uses the address of the edited page.');
+	corsivo_theme_runtime_assert(corsivo_theme_keep_footer_preview_on_redirect('https://example.com/cart/?step=1') === 'https://example.com/cart/?step=1&corsivo-footer-preview=1', 'Footer preview survives redirects of the edited page.');
+	corsivo_theme_runtime_assert(corsivo_theme_keep_footer_preview_on_redirect(false) === false, 'Footer preview leaves cancelled redirects untouched.');
+	corsivo_theme_runtime_assert(corsivo_theme_footer_preview_url($new_page) === add_query_arg('corsivo-footer-preview', '1', home_url('/')), 'Unsaved pages preview the footer from the home page.');
+	$GLOBALS['corsivo_theme_config'] = ['global' => []];
+	corsivo_theme_runtime_assert(corsivo_theme_active_footer_id() === 0, 'Footer preview requires the Gutenberg footer.');
+} finally {
+	remove_filter('pre_option_corsivo_theme_footer_page_id', $use_footer_page);
+	remove_filter('corsivo_theme_show_footer_in_editor', '__return_false');
+	remove_filter('get_post_metadata', $use_footer_meta, 10);
+	foreach (array_keys($footer_fixtures) as $fixture_id) wp_cache_delete($fixture_id, 'posts');
+	$GLOBALS['corsivo_theme_config'] = $footer_config;
+}
+
 global $corsivo_theme_config, $wp, $wp_query, $wp_the_query, $wp_rewrite, $post, $paged;
 $original_config = $corsivo_theme_config;
 $original_query = $wp_query;

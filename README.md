@@ -51,9 +51,9 @@ La rinomina riguarda nome, directory, file principale, repository, menu e distri
 ## Integrazioni con la suite
 
 - **Plugin cliente** — forniscono il design system via filtri: fondazione-plugin implementa `corsivo_theme_colors`, `corsivo_theme_fonts`, `corsivo_theme_spacing`, `corsivo_theme_global_styles`.
-- **Helper per i temi** — `corsivo_theme_get_function_page('slug')` / `corsivo_theme_get_function_page_content()` per le functional pages, `corsivo_theme_render_footer()` per il footer Gutenberg in `footer.php`; REST pubblico read-only `corsivo-theme-data/pages` e `/page/{slug}` (solo pagine pubblicate non protette).
+- **Helper per i temi** — `corsivo_theme_get_function_page('slug')` / `corsivo_theme_get_function_page_content()` per le functional pages, `corsivo_theme_render_footer()` per il footer Gutenberg in `footer.php`, mostrato in anteprima anche sotto i contenuti nell'editor; REST pubblico read-only `corsivo-theme-data/pages` e `/page/{slug}` (solo pagine pubblicate non protette).
 - **WPML** — attiva di default quando presente (disattivabile da Integrations): functional pages, homepage e custom slug per lingua. **WooCommerce** — opt-in: aggiunge i contesti shop/cart/checkout/account e blocca l'override dello slug `product`.
-- **Punti di estensione** — `corsivo_theme_available_contexts`, `corsivo_theme_custom_slug_post_type_allowed`, `corsivo_theme_activity_logged`, `corsivo_theme_user_fonts`, `corsivo_theme_edit_font` / `_heading` / `_paragraph`, `corsivo_theme_settings_file_path`, `corsivo_theme_settings_lock_timeout`.
+- **Punti di estensione** — `corsivo_theme_available_contexts`, `corsivo_theme_custom_slug_post_type_allowed`, `corsivo_theme_activity_logged`, `corsivo_theme_user_fonts`, `corsivo_theme_edit_font` / `_heading` / `_paragraph`, `corsivo_theme_settings_file_path`, `corsivo_theme_settings_lock_timeout`, `corsivo_theme_show_footer_in_editor` (riceve il valore dell'interruttore e il post, per togliere l'anteprima dove il tema non stampa il footer).
 - **Corsivo Updater** — canale privato dichiarato nell'header `Update URI: https://www.corsivo.dev/plugins/corsivo-core-editor`.
 
 ## Test
@@ -104,13 +104,17 @@ I sorgenti del configuratore e gli artefatti `configurator/build/` sono entrambi
 | `includes/rest-api-configurator.php` | REST `manage_options` per config, rebuild e gestione font. |
 | `includes/settings.php` | Applicazione runtime delle impostazioni, enqueue e cache degli asset derivati. |
 | `includes/actions.php` | Rewrite, proxy degli archivi, template, menu e azioni collegate alle functional page. |
+| `includes/footer-preview.php` | Anteprima del footer sotto i contenuti nell'editor: condizioni, interruttore, asset e documento che stampa solo il footer. |
 | `includes/core-renders.php` | Helper opzionali per renderizzare componenti core nei template PHP. |
 | `includes/minify.php` | Coordinamento della minificazione e cache fingerprintata di CSS/JS. |
 | `includes/libs/minify/` | Libreria terza Matthias Mullie Minify, inclusi sorgenti, dati, binari e licenza. |
 | `includes/libs/path-converter/` | Libreria terza per riscrivere path CSS durante la minificazione, con licenza e metadata Composer. |
 | `assets/footer-editor.js` | Controlli dell'editor per la pagina privata usata come footer Gutenberg. |
+| `assets/footer-preview.js` | Inserimento dell'anteprima del footer nel canvas e adattamento dell'altezza. |
+| `assets/footer-preview.css` | Stili dell'anteprima nel canvas e del documento che contiene solo il footer. |
 | `style.css` | Stili runtime di base del plugin sul frontend. |
 | `template-sample.php` | Esempio d'integrazione degli helper e dei token in un tema PHP. |
+| `templates/footer-preview.php` | Documento con il solo footer Gutenberg, caricato dall'anteprima dell'editor. |
 | `templates/archive-page-proxy.php` | Template proxy che rende una functional page come archivio configurato. |
 | `configurator/package.json` | Manifest npm privato, dipendenza Corsivo UI `0.1.0` e script del configuratore. |
 | `configurator/package-lock.json` | Lock riproducibile delle dipendenze del configuratore. |

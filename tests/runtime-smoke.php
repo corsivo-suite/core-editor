@@ -386,7 +386,8 @@ $checks['current_namespace'] = has_action('wp_ajax_corsivo_theme_download_theme_
 	&& isset($registered_page_meta['_corsivo_theme_footer_bg'])
 	&& isset($registered_page_meta['_corsivo_theme_footer_bg_slug'])
 	&& isset($registered_page_meta['_corsivo_theme_footer_color'])
-	&& isset($registered_page_meta['_corsivo_theme_footer_color_slug']);
+	&& isset($registered_page_meta['_corsivo_theme_footer_color_slug'])
+	&& isset($registered_page_meta['_corsivo_theme_footer_in_editor']);
 
 $valid_config = corsivo_theme_sanitize_configurator_request(array(
 	'fonts' => array(array('slug' => 'Body', 'name' => 'Body', 'css' => 'font-size: 1rem;')),

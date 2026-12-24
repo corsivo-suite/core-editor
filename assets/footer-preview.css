@@ -1,0 +1,82 @@
+.corsivo-footer-preview {
+	position: relative;
+	display: grid;
+	align-items: start;
+	height: 0;
+	overflow: clip;
+}
+
+.corsivo-footer-preview:has(> .corsivo-footer-preview__edit) {
+	min-height: 52px;
+}
+
+.corsivo-footer-preview > * {
+	grid-area: 1 / 1;
+}
+
+.corsivo-footer-preview iframe {
+	width: 100%;
+	max-width: none;
+	border: 0;
+	pointer-events: none;
+}
+
+.corsivo-footer-preview::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	pointer-events: none;
+}
+
+.corsivo-footer-preview:is(:hover, :focus-within)::after {
+	box-shadow: inset 0 0 0 2px var(--wp-admin-theme-color, #3858e9);
+}
+
+.corsivo-footer-preview .corsivo-footer-preview__edit {
+	position: sticky;
+	z-index: 1;
+	top: 16px;
+	justify-self: end;
+	margin: 16px;
+	padding: 0 12px;
+	border-radius: 2px;
+	background: var(--wp-admin-theme-color, #3858e9);
+	color: #fff;
+	font: 500 13px/36px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+	letter-spacing: normal;
+	text-decoration: none;
+	text-transform: none;
+}
+
+@media (hover: hover) {
+	.corsivo-footer-preview:not(:hover, :focus-within) .corsivo-footer-preview__edit {
+		opacity: 0;
+	}
+}
+
+.editor-styles-wrapper:has(> .corsivo-footer-preview.is-ready)::after {
+	display: none;
+}
+
+html.corsivo-footer-preview-document,
+.corsivo-footer-preview-document > body {
+	overflow: hidden !important;
+	scrollbar-gutter: auto !important;
+	height: auto !important;
+	min-height: 0 !important;
+	margin: 0 !important;
+	padding: 0 !important;
+}
+
+.corsivo-footer-preview-document > body {
+	display: flow-root !important;
+}
+
+.corsivo-footer-preview-document > body > .site-footer {
+	position: relative !important;
+	inset: auto !important;
+}
+
+.corsivo-footer-preview-document > body > :not(.site-footer, svg) {
+	display: none !important;
+}
