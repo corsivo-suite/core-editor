@@ -21,6 +21,19 @@ function sanitize_key($value) { return strtolower(sanitize_html_class($value)); 
 function wp_register_style(...$arguments) {}
 function wp_enqueue_style(...$arguments) {}
 function wp_add_inline_style($handle, $css) { $GLOBALS['fixture_styles'][$handle] = $css; }
+function wp_register_script($handle, $source, $dependencies = array()) { $GLOBALS['fixture_registered_scripts'][$handle] = $dependencies; }
+function wp_enqueue_script($handle, $source = '', $dependencies = array()) {
+	if ($source) wp_register_script($handle, $source, $dependencies);
+	if (isset($GLOBALS['fixture_registered_scripts'][$handle])) $GLOBALS['fixture_scripts'][$handle] = $GLOBALS['fixture_registered_scripts'][$handle];
+}
+function wp_localize_script(...$arguments) {}
+function wp_add_inline_script($handle, $script) { $GLOBALS['fixture_inline_scripts'][$handle] = ($GLOBALS['fixture_inline_scripts'][$handle] ?? '') . $script; }
+function wp_json_encode($value) { return json_encode($value); }
+function wp_theme_has_theme_json() { return $GLOBALS['fixture_theme_has_json'] ?? false; }
+function get_option($name, $default = false) { return $GLOBALS['fixture_options'][$name] ?? $default; }
+function get_post_meta(...$arguments) { return ''; }
+function plugin_dir_url($file) { return 'https://example.com/plugins/' . basename(dirname($file)) . '/'; }
+function plugin_dir_path($file) { return dirname($file) . '/'; }
 function register_block_style($block, $style) { $GLOBALS['fixture_registered_styles'][$block][$style['name']] = $style; }
 function is_feed() { return $GLOBALS['fixture_feed']; }
 function get_query_var($name) { return $GLOBALS['wp_query']->query_vars[$name] ?? ''; }
@@ -198,6 +211,22 @@ check(isset($GLOBALS['fixture_registered_styles']['core/button']['from-theme']),
 corsivo_theme_enqueue_cc_block_styles_css();
 $theme_css = $GLOBALS['fixture_styles']['corsivo-theme-block-styles'];
 check(str_contains($theme_css, '.is-style-from-theme') && str_contains($theme_css, 'color: green;') && str_contains($theme_css, 'font-family: Example;'), 'Block styles supplied through the theme filter receive reinforcing CSS with typography inherited from filtered fonts');
+
+$GLOBALS['fixture_filters']['corsivo_theme_core_components'] = array('blockStyles' => array(array('target' => 'core/button', 'slug' => 'fill', 'fromCore' => true, 'hideInEditor' => true)));
+$forced_margins = '.wp-block-paragraph { margin-top: 1rem; margin-bottom: 1rem; }';
+$GLOBALS['post'] = (object) array('ID' => 7, 'post_type' => 'page');
+foreach (array('regular' => 0, 'footer' => 7) as $page => $footer_page_id) {
+	$GLOBALS['fixture_options']['corsivo_theme_footer_page_id'] = $footer_page_id;
+	$GLOBALS['fixture_scripts'] = array();
+	$GLOBALS['fixture_inline_scripts'] = array();
+	corsivo_theme_editor_context_styles();
+	$unregistering_handles = array_keys(array_filter($GLOBALS['fixture_inline_scripts'], fn($script) => str_contains($script, 'unregisterBlockStyle("core\/button","fill")')));
+	check(count($unregistering_handles) === 1 && in_array('wp-edit-post', $GLOBALS['fixture_scripts'][$unregistering_handles[0]] ?? array(), true), 'Hidden core styles are unregistered by a script that runs after the editor bootstrap on the ' . $page . ' page');
+}
+check(str_contains($GLOBALS['fixture_styles']['wp-edit-blocks'], $forced_margins), 'Themes without theme.json keep the default editor margins');
+$GLOBALS['fixture_theme_has_json'] = true;
+corsivo_theme_editor_context_styles();
+check(!str_contains($GLOBALS['fixture_styles']['wp-edit-blocks'], $forced_margins), 'Themes with theme.json leave block spacing to the native layout');
 
 $GLOBALS['fixture_settings'] = array('custom_slugs' => array('product' => array('default' => array('plural' => 'catalog'))));
 $GLOBALS['wp_query'] = (object) array('is_archive' => true, 'query' => array('post_type' => 'product'), 'query_vars' => array('paged' => 0));

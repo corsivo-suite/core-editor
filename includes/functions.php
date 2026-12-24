@@ -2473,8 +2473,10 @@ if (!defined('ABSPATH')) exit;
 			}
 		}
 
-		// Editor block margins
-		$backend_css .= 'html .block-editor-block-list__layout .wp-block-heading, html .block-editor-block-list__layout .wp-block-paragraph { margin-top: 1rem; margin-bottom: 1rem; }';
+		// Editor block margins: with a theme.json, spacing belongs to the native layout and to the theme styles.
+		if (!wp_theme_has_theme_json()) {
+			$backend_css .= 'html .block-editor-block-list__layout .wp-block-heading, html .block-editor-block-list__layout .wp-block-paragraph { margin-top: 1rem; margin-bottom: 1rem; }';
+		}
 
 		if ($backend_css) {
 			wp_add_inline_style('wp-edit-blocks', corsivo_theme_sanitize_css_block($backend_css));
@@ -2514,7 +2516,13 @@ if (!defined('ABSPATH')) exit;
 			));
 		}
 
-		$inline_script_handle = $is_footer_page ? 'wp-edit-post' : 'corsivo-core-editor-panel';
+		$inline_script_handle = 'corsivo-core-editor-panel';
+		if ($is_footer_page) {
+			// Core queues the editor bootstrap on wp-edit-post after this hook: a dependent handle runs once core styles exist.
+			$inline_script_handle = 'corsivo-core-editor-hidden-styles';
+			wp_register_script($inline_script_handle, false, array('wp-edit-post'), false, true);
+			wp_enqueue_script($inline_script_handle);
+		}
 
 		// --- 5. Unregister hidden block styles via JS ---
 		// Hidden font styles (paragraph/heading)

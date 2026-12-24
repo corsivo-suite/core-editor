@@ -1,3 +1,7 @@
+= Non rilasciato — 24/12/2026 =
+* Nell'editor i margini di 1rem su titoli e paragrafi vengono aggiunti solo ai temi senza `theme.json`. Con `theme.json` valgono il layout nativo e gli stili del tema, che prima la regola del plugin copriva anche dentro gruppi e colonne.
+* Gli stili nativi nascosti con `hideInEditor` restano nascosti anche nella pagina del footer. Finora lì venivano rimossi prima che WordPress li registrasse e ricomparivano.
+
 = 2.1.7 — 21/12/2026 =
 * Pubblicazione sul canale Corsivo delle correzioni delle versioni 2.1.5 e 2.1.6, che non erano ancora state distribuite. Nessuna modifica al codice rispetto alla 2.1.6.
 
