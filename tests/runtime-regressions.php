@@ -42,8 +42,10 @@ try {
 	add_filter('get_post_metadata', $use_footer_meta, 10, 3);
 	corsivo_theme_runtime_assert(!corsivo_theme_shows_footer_preview($draft_page), 'Footer preview follows the footer page setting.');
 	corsivo_theme_runtime_assert(corsivo_theme_footer_preview_url($draft_page) === add_query_arg('corsivo-footer-preview', '1', get_permalink($draft_page)), 'Footer preview uses the address of the edited page.');
-	corsivo_theme_runtime_assert(corsivo_theme_keep_footer_preview_on_redirect('https://example.com/cart/?step=1') === 'https://example.com/cart/?step=1&corsivo-footer-preview=1', 'Footer preview survives redirects of the edited page.');
+	$_GET['corsivo-footer-preview'] = 'isolated';
+	corsivo_theme_runtime_assert(corsivo_theme_keep_footer_preview_on_redirect('https://example.com/cart/?step=1') === 'https://example.com/cart/?step=1&corsivo-footer-preview=isolated', 'Footer preview keeps its mode through redirects of the edited page.');
 	corsivo_theme_runtime_assert(corsivo_theme_keep_footer_preview_on_redirect(false) === false, 'Footer preview leaves cancelled redirects untouched.');
+	unset($_GET['corsivo-footer-preview']);
 	corsivo_theme_runtime_assert(corsivo_theme_footer_preview_url($new_page) === add_query_arg('corsivo-footer-preview', '1', home_url('/')), 'Unsaved pages preview the footer from the home page.');
 	$GLOBALS['corsivo_theme_config'] = ['global' => []];
 	corsivo_theme_runtime_assert(corsivo_theme_active_footer_id() === 0, 'Footer preview requires the Gutenberg footer.');

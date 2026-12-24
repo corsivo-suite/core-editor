@@ -4,6 +4,12 @@
 	const { __ } = wp.i18n;
 	const { postId, previewUrl, editUrl } = window.corsivoThemeFooterPreview;
 
+	function footerFrameUrl() {
+		const frameUrl = new URL( previewUrl );
+		if ( window.crossOriginIsolated ) frameUrl.searchParams.set( 'corsivo-footer-preview', 'isolated' );
+		return frameUrl.href;
+	}
+
 	function useContentRoot() {
 		const [ contentRoot, setContentRoot ] = useState( null );
 
@@ -93,7 +99,7 @@
 		return createPortal(
 			el( Fragment, null,
 				el( 'iframe', {
-					src: previewUrl,
+					src: footerFrameUrl(),
 					title: __( 'Footer preview', 'corsivo-core-editor' ),
 					tabIndex: -1,
 					onLoad: showFooter,

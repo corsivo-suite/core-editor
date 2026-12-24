@@ -1,3 +1,6 @@
+= 2.2.1 — 24/12/2026 =
+* L'anteprima del footer compare anche in Chrome con WordPress 7. Lì il core isola l'editor con `Document-Isolation-Policy` e il browser impediva di leggere l'altezza del footer, che restava invisibile. Ora l'anteprima adotta lo stesso isolamento quando l'editor è isolato.
+
 = 2.2.0 — 24/12/2026 =
 * Il footer Gutenberg si vede in anteprima sotto i contenuti nell'editor di pagine e articoli, con il pulsante per aprirlo. L'anteprima carica il footer salvato dal frontend, non fa parte dei contenuti e si spegne dal pannello Footer della sua pagina o, per singoli contenuti, con il filtro `corsivo_theme_show_footer_in_editor`. Quando è visibile sostituisce lo spazio vuoto che WordPress lascia in fondo al canvas, quindi nelle pagine lunghe il clic sotto l'ultimo blocco non aggiunge più un paragrafo.
 * Nell'editor i margini di 1rem su titoli e paragrafi vengono aggiunti solo ai temi senza `theme.json`. Con `theme.json` valgono il layout nativo e gli stili del tema, che prima la regola del plugin copriva anche dentro gruppi e colonne.

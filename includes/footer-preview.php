@@ -32,7 +32,11 @@ function corsivo_theme_footer_preview_url($post) {
 }
 
 function corsivo_theme_keep_footer_preview_on_redirect($location) {
-	return $location ? add_query_arg('corsivo-footer-preview', '1', $location) : $location;
+	return $location ? add_query_arg('corsivo-footer-preview', sanitize_key($_GET['corsivo-footer-preview']), $location) : $location;
+}
+
+function corsivo_theme_match_editor_isolation() {
+	if ($_GET['corsivo-footer-preview'] === 'isolated') header('Document-Isolation-Policy: isolate-and-credentialless');
 }
 
 function corsivo_theme_enqueue_footer_preview_style() {
@@ -78,6 +82,7 @@ add_action('enqueue_block_assets', function () {
 add_action('template_redirect', function () {
 	if (!corsivo_theme_is_footer_preview_request()) return;
 
+	corsivo_theme_match_editor_isolation();
 	show_admin_bar(false);
 	add_action('wp_enqueue_scripts', 'corsivo_theme_enqueue_footer_preview_style', PHP_INT_MAX);
 	add_filter('wp_redirect', 'corsivo_theme_keep_footer_preview_on_redirect');
